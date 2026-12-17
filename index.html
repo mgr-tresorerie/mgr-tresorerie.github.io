@@ -188,9 +188,12 @@
     return '(function(){var EXEC=' + JSON.stringify(EXEC) + ',CLE=' + JSON.stringify(CLE) + ',BASE=' + JSON.stringify(BASE) + ';' +
       'function jeton(){try{return (JSON.parse(localStorage.getItem(CLE)||"{}")||{}).jeton;}catch(e){return null;}}' +
       'function oublier(){try{var m=JSON.parse(localStorage.getItem(CLE)||"{}")||{};delete m.jeton;localStorage.setItem(CLE,JSON.stringify(m));localStorage.removeItem("treso_accueil");}catch(e){}}' +
-      'function appel(f,a){return fetch(EXEC,{method:"POST",body:JSON.stringify({f:f,a:a,j:jeton()}),' +
-      'headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",cache:"no-store",redirect:"follow"})' +
-      '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});}' +
+      // 120 s au plus par appel ; une réponse qui n'est pas celle de la tréso est montrée telle quelle (diagnostic).
+      'function appel(f,a){var c=window.AbortController?new AbortController():null,t0=Date.now();if(c)setTimeout(function(){c.abort();},120000);' +
+      'return fetch(EXEC,{method:"POST",body:JSON.stringify({f:f,a:a,j:jeton()}),' +
+      'headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",cache:"no-store",redirect:"follow",signal:c?c.signal:undefined})' +
+      '.then(function(r){return r.text().then(function(t){try{return JSON.parse(t);}catch(e){throw new Error("Réponse inattendue de Google ("+r.status+", "+f+") : "+t.replace(/<[^>]*>/g," ").replace(/\\s+/g," ").slice(0,160));}});},' +
+      'function(e){throw new Error(e&&e.name==="AbortError"?"La tréso n\'a pas répondu en 2 minutes ("+f+"). Réessaie ; si ça recommence, préviens Claude.":"La tréso ne répond pas ("+f+", "+Math.round((Date.now()-t0)/1000)+" s). Vérifie internet, puis réessaie.");});}' +
       'function coureur(o){return new Proxy({},{get:function(_,nom){' +
       'if(nom==="withSuccessHandler")return function(h){return coureur({s:h,f:o.f,u:o.u});};' +
       'if(nom==="withFailureHandler")return function(h){return coureur({s:o.s,f:h,u:o.u});};' +
@@ -198,7 +201,7 @@
       'if(typeof nom!=="string")return undefined;' +
       'return function(){var a=Array.prototype.slice.call(arguments);' +
       'appel(nom,a).then(function(rep){if(rep&&rep.ok){if(o.s)o.s(rep.r,o.u);}else if(o.f)o.f(new Error((rep&&rep.err)||"Erreur"),o.u);},' +
-      'function(){if(o.f)o.f(new Error("La tréso ne répond pas. Vérifie internet, puis réessaie."),o.u);});};}});}' +
+      'function(e){if(o.f)o.f(e instanceof Error?e:new Error("La tréso ne répond pas. Vérifie internet, puis réessaie."),o.u);});};}});}' +
       'window.google=window.google||{};window.google.script={run:coureur({}),' +
       'host:{close:function(){},setWidth:function(){},setHeight:function(){},origin:location.origin,editor:{focus:function(){}}},' +
       'url:{getLocation:function(cb){cb({parameter:{},parameters:{},hash:""});}}};' +
