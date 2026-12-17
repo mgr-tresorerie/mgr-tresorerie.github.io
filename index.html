@@ -227,6 +227,10 @@
     document.open(); document.write(html); document.close();
     document.title = 'Trésorerie MGR';
   }
+  function quandPret(f) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(f, 0); });
+    else setTimeout(f, 0);
+  }
   function ouvrir() {
     var m = lire();
     var cache = ''; try { cache = localStorage.getItem(CLE + '_page') || ''; } catch (e) {}
@@ -236,7 +240,9 @@
       return rep.r.html;
     });
     // Page gardée de la dernière fois : affichée tout de suite (elle ne contient aucune donnée) ; la nouvelle servira la prochaine fois.
-    if (cache) { frais.catch(function () {}); afficher(cache, m.compte); return; }
+    // Bug du 17/12/2026 : écrite pendant le chargement du lanceur, la page s'ajoutait sous l'écran « Ouverture… » au lieu de le
+    // remplacer (document.open ne fait rien tant que la page se charge). On attend donc la fin du chargement.
+    if (cache) { frais.catch(function () {}); quandPret(function () { afficher(cache, m.compte); }); return; }
     carte.innerHTML = entete('Ouverture de la tréso… (quelques secondes la première fois)') + '<div class="rond" aria-hidden="true"></div>';
     frais.then(function (html) { afficher(html, m.compte); }, function (e) {
       carte.innerHTML = entete(HORS_LIGNE) + '<p class="doux">Détail : ' + esc((e && e.message) || e) + '</p><button class="b" type="button" id="re">Réessayer</button>';
