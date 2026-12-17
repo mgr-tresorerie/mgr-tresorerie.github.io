@@ -82,7 +82,8 @@
   }
   var HORS_LIGNE = 'La tréso ne répond pas. Vérifie internet, puis réessaie.';
 
-  function entete(sous) { return '<img src="/icones/treso-banque-512.png" alt=""><h1>Trésorerie MGR</h1><p class="sous">' + sous + '</p>'; }
+  var BANDEAU_TEST = ID !== PROD ? '<p style="background:#B3261E;color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;display:inline-block;margin:0 0 8px">COPIE D\'ESSAI (TEST) : pas la vraie tréso</p>' : '';
+  function entete(sous) { return BANDEAU_TEST + '<img src="/icones/treso-banque-512.png" alt=""><h1>Trésorerie MGR</h1><p class="sous">' + sous + '</p>'; }
   function piedInstall() {
     var appli = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     if (appli) return '';
