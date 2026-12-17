@@ -75,9 +75,12 @@
   function ecrire(o) { try { localStorage.setItem(CLE, JSON.stringify(o)); } catch (e) {} }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  // Ouverture, connexion, invitation : au-delà de 45 s sans réponse, on propose de réessayer au lieu d'attendre sans fin.
   function appel(f, a, j) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    if (ctl) setTimeout(function () { ctl.abort(); }, 45000);
     return fetch(EXEC, { method: 'POST', body: JSON.stringify({ f: f, a: a || [], j: j }), headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      credentials: 'omit', cache: 'no-store', redirect: 'follow' })
+      credentials: 'omit', cache: 'no-store', redirect: 'follow', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   var HORS_LIGNE = 'La tréso ne répond pas. Vérifie internet, puis réessaie.';
@@ -230,7 +233,7 @@
     });
     // Page gardée de la dernière fois : affichée tout de suite (elle ne contient aucune donnée) ; la nouvelle servira la prochaine fois.
     if (cache) { frais.catch(function () {}); afficher(cache, m.compte); return; }
-    carte.innerHTML = entete('Ouverture de la tréso…') + '<div class="rond" aria-hidden="true"></div>';
+    carte.innerHTML = entete('Ouverture de la tréso… (quelques secondes la première fois)') + '<div class="rond" aria-hidden="true"></div>';
     frais.then(function (html) { afficher(html, m.compte); }, function () {
       carte.innerHTML = entete(HORS_LIGNE) + '<button class="b" type="button" id="re">Réessayer</button>';
       document.getElementById('re').onclick = ouvrir;
