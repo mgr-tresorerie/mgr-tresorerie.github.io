@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Tréso MGR">
 <title>Trésorerie MGR</title>
 <link rel="manifest" href="/manifest.webmanifest?v=1">
-<link rel="icon" type="image/png" sizes="192x192" href="/icones/treso-banque-192.png">
-<link rel="apple-touch-icon" href="/icones/treso-banque-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icones/treso-logo-192.png">
+<link rel="apple-touch-icon" href="/icones/treso-logo-180.png">
 <!--
   Appli de la Trésorerie MGR (17/12/2026). Aucune donnée ni aucun code ici : ce fichier public demande la page au script
   de la tréso (doPost, sans compte Google : credentials 'omit') et la montre en plein écran. Le script exige un code
@@ -54,7 +54,7 @@
 </style>
 </head>
 <body>
-<main><div class="carte" id="carte"><img src="/icones/treso-banque-512.png" alt=""><h1>Trésorerie MGR</h1><div class="rond" aria-hidden="true"></div><p class="sous" role="status">Ouverture…</p></div></main>
+<main><div class="carte" id="carte"><img src="/icones/treso-logo-512.png" alt=""><h1>Trésorerie MGR</h1><div class="rond" aria-hidden="true"></div><p class="sous" role="status">Ouverture…</p></div></main>
 <script>
 (function () {
   'use strict';
@@ -87,7 +87,7 @@
   var HORS_LIGNE = 'La tréso ne répond pas. Vérifie internet, puis réessaie.';
 
   var BANDEAU_TEST = ID !== PROD ? '<p style="background:#B3261E;color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;display:inline-block;margin:0 0 8px">COPIE D\'ESSAI (TEST) : pas la vraie tréso</p>' : '';
-  function entete(sous) { return BANDEAU_TEST + '<img src="/icones/treso-banque-512.png" alt=""><h1>Trésorerie MGR</h1><p class="sous">' + sous + '</p>'; }
+  function entete(sous) { return BANDEAU_TEST + '<img src="/icones/treso-logo-512.png" alt=""><h1>Trésorerie MGR</h1><p class="sous">' + sous + '</p>'; }
   function piedInstall() {
     var appli = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     if (appli) return '';
@@ -217,7 +217,7 @@
     return '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
       '<meta name="theme-color" content="#1B2436"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">' +
       '<meta name="apple-mobile-web-app-title" content="Tréso MGR"><link rel="manifest" href="/manifest.webmanifest?v=1">' +
-      '<link rel="icon" type="image/png" sizes="192x192" href="/icones/treso-banque-192.png"><link rel="apple-touch-icon" href="/icones/treso-banque-180.png">' +
+      '<link rel="icon" type="image/png" sizes="192x192" href="/icones/treso-logo-192.png"><link rel="apple-touch-icon" href="/icones/treso-logo-180.png">' +
       '<script>' + adaptateur(compte) + '<\/script>';
   }
   function afficher(html, compte) {

@@ -9,7 +9,7 @@
   "background_color": "#F9F6F0",
   "theme_color": "#1B2436",
   "icons": [
-    { "src": "/icones/treso-banque-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icones/treso-banque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "/icones/treso-logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icones/treso-logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
