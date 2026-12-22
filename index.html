@@ -69,7 +69,8 @@
   var carte = document.getElementById('carte');
   var invitation = q.get('invitation') || '';
   var expiree = q.get('expiree') === '1';
-  if (invitation || expiree || location.hash) history.replaceState(null, '', BASE); // le lien d'invitation ne reste pas dans l'historique
+  var cible = /^[a-z]{2,20}$/.test(q.get('page') || '') ? q.get('page') : '';   // écran demandé par une notification
+  if (invitation || expiree || cible || location.hash) history.replaceState(null, '', BASE); // le lien d'invitation ne reste pas dans l'historique
 
   function lire() { try { return JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { return {}; } }
   function ecrire(o) { try { localStorage.setItem(CLE, JSON.stringify(o)); } catch (e) {} }
@@ -207,7 +208,7 @@
       'host:{close:function(){},setWidth:function(){},setHeight:function(){},origin:location.origin,editor:{focus:function(){}}},' +
       'url:{getLocation:function(cb){cb({parameter:{},parameters:{},hash:""});}}};' +
       'window.TRESO_APPLI={compte:' + JSON.stringify(compte) + ',' +
-      'sessionExpiree:function(){oublier();location.replace(BASE+(BASE.indexOf("?")<0?"?":"&")+"expiree=1");},' +
+      'sessionExpiree:function(){oublier();location.replace(BASE+(BASE.indexOf("?")<0?"?":"&")+"expiree=1"+(/^#[a-z]{2,20}$/.test(location.hash)?"&page="+location.hash.slice(1):""));},' +
       'deconnexion:function(){appel("__deconnexion",[]).catch(function(){}).then(function(){oublier();location.replace(BASE);});},' +
       'changerCode:function(a,n,cb){appel("__changerCode",[a,n]).then(function(rep){' +
       'var r=rep&&rep.ok?rep.r:{ok:false,erreur:(rep&&rep.err)||"Erreur"};if(r.session===false){window.TRESO_APPLI.sessionExpiree();return;}cb(r);},' +
@@ -222,6 +223,7 @@
   }
   function afficher(html, compte) {
     var t = tete(compte);
+    if (cible) history.replaceState(null, '', BASE + '#' + cible);   // la page s'ouvre sur cet écran, même après la connexion
     if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + t; });
     else html = t + html;
     document.open(); document.write(html); document.close();
