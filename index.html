@@ -204,8 +204,9 @@
       'if(nom==="withUserObject")return function(u){return coureur({s:o.s,f:o.f,u:u});};' +
       'if(typeof nom!=="string")return undefined;' +
       'return function(){var a=Array.prototype.slice.call(arguments);' +
-      'appel(nom,a).then(function(rep){if(rep&&rep.ok){if(o.s)o.s(rep.r,o.u);}else if(o.f)o.f(new Error((rep&&rep.err)||"Erreur"),o.u);},' +
-      'function(e){if(o.f)o.f(e instanceof Error?e:new Error("La tréso ne répond pas. Vérifie internet, puis réessaie."),o.u);});};}});}' +
+      'var L=window.MGR_LIGNE||{ok:function(){},ko:function(){}},h=setTimeout(L.ko,45000);' +
+      'appel(nom,a).then(function(rep){clearTimeout(h);L.ok(nom,rep);if(rep&&rep.ok){if(o.s)o.s(rep.r,o.u);}else if(o.f)o.f(new Error((rep&&rep.err)||"Erreur"),o.u);},' +
+      'function(e){clearTimeout(h);L.ko();if(o.f)o.f(e instanceof Error?e:new Error("La tréso ne répond pas. Vérifie internet, puis réessaie."),o.u);});};}});}' +
       'window.google=window.google||{};window.google.script={run:coureur({}),' +
       'host:{close:function(){},setWidth:function(){},setHeight:function(){},origin:location.origin,editor:{focus:function(){}}},' +
       'url:{getLocation:function(cb){cb({parameter:{},parameters:{},hash:""});}}};' +
@@ -221,7 +222,7 @@
       '<meta name="theme-color" content="#1B2436"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">' +
       '<meta name="apple-mobile-web-app-title" content="Tréso MGR"><link rel="manifest" href="/manifest.webmanifest?v=1">' +
       '<link rel="icon" type="image/png" sizes="192x192" href="/icones/treso-logo-192.png"><link rel="apple-touch-icon" href="/icones/treso-logo-180.png">' +
-      '<script>' + adaptateur(compte) + '<\/script>';
+      '<script>window.MGR_HL={exec:' + JSON.stringify(EXEC) + '};<\/script><script src="/notifications/hors-ligne.js"><\/script><script>' + adaptateur(compte) + '<\/script>';
   }
   function afficher(html, compte) {
     var t = tete(compte);
@@ -255,6 +256,8 @@
   }
 
   // ---------- Démarrage ----------
+  // L'appli s'ouvre aussi sans réseau : son service garde cette porte (22/12/2026).
+  try { if (navigator.serviceWorker) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); } catch (e) {}
   if (invitation) {
     carte.innerHTML = entete('Vérification du lien…') + '<div class="rond" aria-hidden="true"></div>';
     appel('__invitation', [invitation]).then(function (rep) {
