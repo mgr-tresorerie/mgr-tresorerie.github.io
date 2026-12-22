@@ -58,7 +58,7 @@
 <script>
 (function () {
   'use strict';
-  var PROD = 'AKfycbzH29Ua4KMDt-bx5EIatU-90z6XVqYIHJkRpoxjZZEFU5GYiETZC6sHDMeuYG5gZIOcAg';
+  var PROD = 'AKfycbyLWRhruT8bEVj9mlvVnZ7fCz1bxGR2zKtiCwZwgTvDyXui-bg8qeId6c9P9wl934Y25g';
   var COMPTES = ['Théo', 'Charles'];
   var q = new URLSearchParams(location.search);
   var s = q.get('s');
@@ -66,6 +66,8 @@
   var EXEC = 'https://script.google.com/macros/s/' + ID + '/exec';
   var BASE = location.pathname + (ID !== PROD ? '?s=' + encodeURIComponent(ID) : '');
   var CLE = 'treso_appli_' + ID.slice(-10);
+  // 22/12/2026 : la tréso est passée sur le compte MGR ; la connexion déjà ouverte est reprise (mêmes sessions côté serveur).
+  if (ID === PROD) try { var AV = 'treso_appli_YG5gZIOcAg', vm = localStorage.getItem(AV); if (vm) { if (!localStorage.getItem(CLE)) localStorage.setItem(CLE, vm); localStorage.removeItem(AV); localStorage.removeItem(AV + '_page'); } } catch (e) {}
   var carte = document.getElementById('carte');
   var invitation = q.get('invitation') || '';
   var expiree = q.get('expiree') === '1';
