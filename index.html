@@ -59,15 +59,20 @@
 (function () {
   'use strict';
   var PROD = 'AKfycbyLWRhruT8bEVj9mlvVnZ7fCz1bxGR2zKtiCwZwgTvDyXui-bg8qeId6c9P9wl934Y25g';
+  var TEST = 'AKfycbygfufJi6Dz-FBNPpvZeybTd7So6f7q1mDGhSKKj8_-daS4jdQCFkJx-1_OcDn3Esvw';   // copie d'essai
   var COMPTES = ['Théo', 'Charles'];
   var q = new URLSearchParams(location.search);
   var s = q.get('s');
-  var ID = s && /^AKfy[A-Za-z0-9_-]{20,200}$/.test(s) ? s : PROD;
+  // Sécurité (23/12/2026) : seulement la vraie tréso ou sa copie d'essai. Tout autre identifiant (ancien lien ou lien piégé) ouvre la vraie
+  // tréso : une autre page Google, affichée ici, pourrait lire la connexion gardée par le navigateur.
+  var ID = s === TEST ? TEST : PROD;
   var EXEC = 'https://script.google.com/macros/s/' + ID + '/exec';
   var BASE = location.pathname + (ID !== PROD ? '?s=' + encodeURIComponent(ID) : '');
   var CLE = 'treso_appli_' + ID.slice(-10);
   // 22/12/2026 : la tréso est passée sur le compte MGR ; la connexion déjà ouverte est reprise (mêmes sessions côté serveur).
   if (ID === PROD) try { var AV = 'treso_appli_YG5gZIOcAg', vm = localStorage.getItem(AV); if (vm) { if (!localStorage.getItem(CLE)) localStorage.setItem(CLE, vm); localStorage.removeItem(AV); localStorage.removeItem(AV + '_page'); } } catch (e) {}
+  var CLE_PAGE = CLE + '_page2';   // les pages gardées avant le contrôle des liens (23/12/2026) sont effacées, jamais réaffichées
+  try { Object.keys(localStorage).forEach(function (k) { if (/^treso_appli_.*_page$/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
   var carte = document.getElementById('carte');
   var invitation = q.get('invitation') || '';
   var expiree = q.get('expiree') === '1';
@@ -210,7 +215,7 @@
       'window.google=window.google||{};window.google.script={run:coureur({}),' +
       'host:{close:function(){},setWidth:function(){},setHeight:function(){},origin:location.origin,editor:{focus:function(){}}},' +
       'url:{getLocation:function(cb){cb({parameter:{},parameters:{},hash:""});}}};' +
-      'window.TRESO_APPLI={compte:' + JSON.stringify(compte) + ',' +
+      'window.TRESO_APPLI={compte:' + JSON.stringify(String(compte || '')).replace(/</g, '\\u003c') + ',' +
       'sessionExpiree:function(){oublier();location.replace(BASE+(BASE.indexOf("?")<0?"?":"&")+"expiree=1"+(/^#[a-z]{2,20}$/.test(location.hash)?"&page="+location.hash.slice(1):""));},' +
       'deconnexion:function(){appel("__deconnexion",[]).catch(function(){}).then(function(){oublier();location.replace(BASE);});},' +
       'changerCode:function(a,n,cb){appel("__changerCode",[a,n]).then(function(rep){' +
@@ -238,10 +243,10 @@
   }
   function ouvrir() {
     var m = lire();
-    var cache = ''; try { cache = localStorage.getItem(CLE + '_page') || ''; } catch (e) {}
+    var cache = ''; try { cache = localStorage.getItem(CLE_PAGE) || ''; } catch (e) {}
     var frais = appel('__page', []).then(function (rep) {
       if (!rep || !rep.ok || !rep.r || !rep.r.html) throw new Error('page');
-      try { localStorage.setItem(CLE + '_page', rep.r.html); } catch (e) {}
+      try { localStorage.setItem(CLE_PAGE, rep.r.html); } catch (e) {}
       return rep.r.html;
     });
     // Page gardée de la dernière fois : affichée tout de suite (elle ne contient aucune donnée) ; la nouvelle servira la prochaine fois.
